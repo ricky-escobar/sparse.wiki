@@ -40,12 +40,13 @@ Sparse takes as input a description of the grammar which is not unlike the gramm
 
 The details of the format of the input grammar are described below. Using this grammar, one can call `generate-valid-testcase` to generate one large test case which will test to make sure the student's parser accepts all valid programs. The following is produced for the grammar defined above:
 
-    {if {lam {} {lam {} {{lam {} {var {substring = {lam {} {if {{{var {/ = {{if {var {- = {var
-     {+ = {if {if true {lam {true false null +} false} {lam {- * /} "Hello"}} {null {lam {eq? <=}
-     0} {"World" {var {true = +} {1 {if "" {var {false = "Hello"} {var {null = -1} {if 2.2 {if
-     {var ""} - {{{{var /} -22/7} "World"} *}} {var 0}}}} {if {var {lam {substring} {if {if <=
-     substring -1} 1 "World"}}} "Hello" eq?}} array}} new-array aref} aset! begin} a}} b}} {*
-     = c} d} e f}}} {eq? = g} {<= = h} i}}} j k}}} {array = l} {new-array = m} {aref = n} o}}}}} p q}
+    {if {lam {} {lam {} {{lam {} {var {substring = {lam {} {if {{{var {/ = {{if {var {- =
+     {var {+ = {if {if true {lam {true false null +} false} {lam {- * /} "Hello"}} {null
+     {lam {eq? <=} 0} {"World" {var {true = +} {1 {if "" {var {false = "Hello"} {var {null
+     = -1} {if 2.2 {if {var ""} - {{{{var /} -22/7} "World"} *}} {var 0}}}} {if {var {lam
+     {substring} {if {if <= substring -1} 1 "World"}}} "Hello" eq?}} array}} new-array aref}
+     aset! begin} a}} b}} {* = c} d} e f}}} {eq? = g} {<= = h} i}}} j k}}} {array = l}
+     {new-array = m} {aref = n} o}}}}} p q}
 
 Additionally, one can call `generate-invalid-testcases` to generate a list of test cases which do *not* conform to the grammar to make sure that the student's parser rejects all invalid programs. The following are produced for the grammar defined above.
 
