@@ -65,27 +65,28 @@ Sparse exposes five functions: `generate-valid-testcase`, `generate-invalid-test
 The first three of these functions take an S-expression representing the grammar for which to generate test cases. Consider the example grammar from before:
 
     (define phym4-grammar
-        ;; The first list is for any legal identifiers you want Sparse to use explicitly.
-        ;; This can be useful if you think students might forbid identifiers that are actually legal.
+      ;; The first list is for any legal identifiers you want Sparse to use explicitly.
+      ;; This can be useful if you think students might forbid identifiers that are legal.
       '([true false null + - * / eq? <= substring array new-array aref aset! begin]
         ;; The second list is for the symbols that are not legal identifiers
         [lam = var if]
-        ;; The third list is for the production rules of the grammar. The first element should be a symbol
-        ;; for the grammar's nonterminal. Unfortunately, Sparse does not support more than one nonterminal.
+        ;; The third list is for the production rules of the grammar. The first element
+        ;; should be a symbol for the grammar's nonterminal.
+        ;; Unfortunately, Sparse does not support more than one nonterminal.
         [Expr
-         ;; What remain are the production rules.
-         ;; Any numbers and symbols other than the name of nonterminal are treated as literals.
+         ;; The production rules. Any numbers and symbols other than the name of
+         ;; nonterminal are treated as literals.
          {if Expr Expr Expr}
          ;; '...' means that the term immediately to the left may appear zero or more times.
          {Expr Expr ...}
-         ;; [id] (or (id) or {id}) refers to valid identifiers. This will use the identifiers provided above,
-         ;; as well as the letters of the alphabet a-z.
+         ;; [id] (or (id) or {id}) refers to valid identifiers. This will use the
+         ;; identifiers provided above, as well as the letters of the alphabet a-z.
          {var {[id] = Expr} ... Expr}
          {lam {[id] ...} Expr}
          [id]
-         ;; This represents any string. At least one example of a string to use must be provided.
+         ;; This represents any string. At least one example string to use must be provided.
          [string "Hello" "World" ""]
-         ;; This represents any number. At least one example of a number to use must be provided
+         ;; This represents any number. At least one example number to use must be provided
          [number 0 1 -1 2.2 -22/7]]))
 
 * `(generate-valid-testcase grammar)`
