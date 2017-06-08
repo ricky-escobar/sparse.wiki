@@ -18,7 +18,7 @@ Consider the following grammar for a simple language (dubbed PHYM4) which has co
          | String
          | Id
 
-Here, `Number`, `String`, and `Id` are not to be taken literally, but rather as placeholders for actual numbers, double quote-delimited strings, and identifiers. Additionally, `if`, `var`, `lam`, and `=` are to be forbidden as identifiers. Built-in operations, functions, and constants like `+`, `*`, `<=`, `substring`, or `true` are treated like any other identifier from the point of view of this language and so are not treated specially by the grammar.  An example program from this language is
+Here, `Number`, `String`, and `Id` are not to be taken literally, but rather as placeholders for literal numbers, strings, and identifiers. Additionally, `if`, `var`, `lam`, and `=` are to be forbidden as identifiers. Built-in operations, functions, and constants like `+`, `*`, `<=`, `substring`, or `true` are treated like any other identifier from the point of view of this language and so are not treated specially by the grammar.  An example program from this language is
 
 `{{lam {x y} {if {<= x y} x y}} 5 4}`,
 
@@ -58,3 +58,52 @@ Since the "valid" test case produced is so large, it would likely not be very en
 
 Here, the student's mistake was forbidding the built-ins as parameter names; the language's grammar and semantics allow redefining the names. It is worth noting that this student had actually passed all of the instructor's original test cases. Since the instructor's test cases only tried redefining a built-in once, a student whose submission was rejected the first time could simply special-case that one built-in and resubmit their assignment successfully. Manually writing test cases which redefine each built-in is rather tedious and requires a fair bit of foresight on the part of the instructor to know that that is an area where students might mistakes. By automating the generation of test cases, we can both reduce the tedium of writing test cases and make the test suite more comprehensive.
 
+## Using Sparse
+
+Sparse exposes five functions: `generate-valid-testcase`, `generate-invalid-testcases`, `generate-valid-testcase-for-minimization`, `produce-minimum-failing-testcases`, and `strip-minimization-info`.
+
+The first three of these functions take an S-expression representing the grammar for which to generate test cases. Consider the example grammar from before:
+
+    (define phym4-grammar
+        ;; The first list is for any legal identifiers you want Sparse to use explicitly.
+        ;; This can be useful if you think students might forbid identifiers that are actually legal.
+      '([true false null + - * / eq? <= substring array new-array aref aset! begin]
+        ;; The second list is for the symbols that are not legal identifiers
+        [lam = var if]
+        ;; The third list is for the production rules of the grammar. The first element should be a symbol
+        ;; for the grammar's nonterminal. Unfortunately, Sparse does not support more than one nonterminal.
+        [Expr
+         ;; What remain are the production rules.
+         ;; Any numbers and symbols other than the name of nonterminal are treated as literals.
+         {if Expr Expr Expr}
+         ;; '...' means that the term immediately to the left may appear zero or more times.
+         {Expr Expr ...}
+         ;; [id] (or (id) or {id}) refers to valid identifiers. This will use the identifiers provided above,
+         ;; as well as the letters of the alphabet a-z.
+         {var {[id] = Expr} ... Expr}
+         {lam {[id] ...} Expr}
+         [id]
+         ;; This represents any string. At least one example of a string to use must be provided.
+         [string "Hello" "World" ""]
+         ;; This represents any number. At least one example of a number to use must be provided
+         [number 0 1 -1 2.2 -22/7]]))
+
+* `(generate-valid-testcase grammar)`
+
+Using the grammar, produces one large S-expression which conforms to the grammar and is comprehensive in the following sense: each different production rule in the grammar will be used in place of each instance of a nonterminal in each production rule. For example, using the above grammar, the produced S-expression is guaranteed to have a subexpression like `{if  {var {_ = _} _} _}`. A `var` expression is guaranteed to appear in each of the three subexpressions of an `if` expression. Likewise, each different 'type' of expression is guaranteed to appear in each spot where a subexpression is allowed. This process is deterministic; there's no point in generating multiple expressions from the same grammar.
+
+* `(generate-invalid-testcases grammar)`
+
+Using the grammar, produces a list of simple S-expressions which do not conform to the grammar. The produced S-expressions are typically invalid because they use illegal identifiers or because they have incorrect lengths of lists. For instance, the above grammar will produce expressions that use `lam` in places where `lam` is not allowed, and will create `if` expressions that don't have exactly three subexpressions.
+
+* `(generate-valid-testcase-for-minimization grammar)`
+
+Produces an expression just like `generate-valid-testcase`, but that is additionally annotated with information that lets the test case minimization know which parts of the S-expression it is allowed to recurse into. Use `strip-minimization-info` to remove this information and get a pure S-expression.
+
+* `(produce-minimum-failing-testcases minimization-testcase parse-function-to-test preprocess)`
+
+Given a test case generated by `generate-valid-testcase-for-minimization` and a student's parse function, produces a list of "minimal" test cases on which the student's parser fails (i.e., throws an exception). The list of test cases is not exhaustive in the sense that there might be expressions on which the parser fails that won't be in the list until other expressions in the list have successfully parsed. The list of expressions will only be empty if the student's parser successfully parses the whole, large test case. If you find that the minimization takes longer than you would like, you might instruct your students to memoize their parse function. The `preprocess` argument is applied to any expression before it is passed to the student's parser. This is useful if, for instance, the language in question has a top-level construct around which expressions must be wrapped.
+
+* `(strip-minimization-info minimization-testcase)`
+
+Strips the annotations from the return values of `generate-valid-testcase-for-minimization` to give a pure S-expression. `(strip-minimization-info (generate-valid-testcase-for-minimization grammar))` will produce the same value as `(generate-valid-testcase grammar)`.
