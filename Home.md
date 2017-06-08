@@ -6,7 +6,7 @@ Sparse is a tool (written in Racket) for generating test cases for parsers for s
 
 Producing test cases for parsers by hand is tedious and difficult to do exhaustively. In addition, it is likely that students will have to implement several different versions of the language, in which case several different sets of test cases must be maintained. Furthermore, if any changes to the language are made from term to term, the test cases must be updated--and doing so may not always be a simple find-and-replace. It would be nice to have a tool which automatically generates exhaustive test cases based solely on the language's grammar. This is exactly what Sparse does.
 
-## Examples
+## Example
 
 Consider the following grammar for a simple language (dubbed PHYM4) which has conditionals, local variable binding, lambdas, function applications, numbers, strings, and identifiers:
 
@@ -58,7 +58,7 @@ Since the "valid" test case produced is so large, it would likely not be very en
 
 Here, the student's mistake was forbidding the built-ins as parameter names; the language's grammar and semantics allow redefining the names. It is worth noting that this student had actually passed all of the instructor's original test cases. Since the instructor's test cases only tried redefining a built-in once, a student whose submission was rejected the first time could simply special-case that one built-in and resubmit their assignment successfully. Manually writing test cases which redefine each built-in is rather tedious and requires a fair bit of foresight on the part of the instructor to know that that is an area where students might mistakes. By automating the generation of test cases, we can both reduce the tedium of writing test cases and make the test suite more comprehensive.
 
-## Using Sparse
+## Usage
 
 Sparse exposes five functions: `generate-valid-testcase`, `generate-invalid-testcases`, `generate-valid-testcase-for-minimization`, `produce-minimum-failing-testcases`, and `strip-minimization-info`.
 
@@ -91,7 +91,7 @@ The first three of these functions take an S-expression representing the grammar
 
 * `(generate-valid-testcase grammar)`
 
-Using the grammar, produces one large S-expression which conforms to the grammar and is comprehensive in the following sense: each different production rule in the grammar will be used in place of each instance of a nonterminal in each production rule. For example, using the above grammar, the produced S-expression is guaranteed to have a subexpression like `{if  {var {_ = _} _} _}`. A `var` expression is guaranteed to appear in each of the three subexpressions of an `if` expression. Likewise, each different 'type' of expression is guaranteed to appear in each spot where a subexpression is allowed. This process is deterministic; there's no point in generating multiple expressions from the same grammar.
+Using the grammar, produces one large S-expression which conforms to the grammar and is comprehensive in the following sense: each different production rule in the grammar will be used in place of each instance of a nonterminal in each production rule. For example, using the above grammar, the produced S-expression is guaranteed to have a subexpression like `{if _ {var {_ = _} _} _}`. A `var` expression is guaranteed to appear in each of the three subexpressions of an `if` expression. Likewise, each different 'type' of expression is guaranteed to appear in each spot where a subexpression is allowed. This process is deterministic; there's no point in generating multiple expressions from the same grammar.
 
 * `(generate-invalid-testcases grammar)`
 
