@@ -89,7 +89,7 @@ The first three of these functions take an S-expression representing the grammar
          ;; This represents any number. At least one example number to use must be provided
          [number 0 1 -1 2.2 -22/7]]))
 
-### `generate-valid-testcase grammar`
+### `generate-valid-testcase`
 
 `(generate-valid-testcase grammar)`. Using the grammar, produces one large S-expression which conforms to the grammar and is comprehensive in the following sense: each different production rule in the grammar will be used in place of each instance of a nonterminal in each production rule. For example, using the above grammar, the produced S-expression is guaranteed to have a subexpression like `{if _ {var {_ = _} _} _}`. A `var` expression is guaranteed to appear in each of the three subexpressions of an `if` expression. Likewise, each different 'type' of expression is guaranteed to appear in each spot where a subexpression is allowed. This process is deterministic; there's no point in generating multiple expressions from the same grammar.
 
